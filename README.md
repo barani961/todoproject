@@ -49,10 +49,11 @@ TodoProj/
 
 ### Prerequisites
 
-- **Java 17+** - [Download JDK](https://www.oracle.com/java/technologies/downloads/)
+- **Java 21** - [Download JDK 21](https://www.oracle.com/java/technologies/downloads/#java21)
 - **Maven** - Included (mvnw/mvnw.cmd)
 - **PostgreSQL** - [Download](https://www.postgresql.org/download/)
 - **Node.js/npm** (optional, for frontend serving)
+- **Docker & Docker Compose** (for containerized deployment)
 
 ### 1. Database Setup
 
@@ -152,86 +153,159 @@ DELETE /todo/v1/{id}
 Headers: Authorization: Bearer <token>
 ```
 
-## 🐳 Docker Deployment
+## 🐳 Docker Deployment (Easiest Way)
 
-### Current Dockerfile Location
-- **Path**: `TodoBackend/DockerFile`
-- **Status**: ✅ Correctly placed
-- **Note**: Pre-built JAR approach (requires `mvn clean package` first)
+### What is Docker?
+Docker packages your entire application (Java, database, frontend) into containers that run identically on any computer.
 
-### Build Docker Image
+### Files Included
+- **`TodoBackend/DockerFile`** ✅ Ready to use (Java 21, multi-stage build)
+- **`docker-compose.yml`** ✅ Ready to use (database + backend + frontend)
+
+### 🚀 Run on Any Computer (Mac, Linux, Windows)
+
+#### Prerequisites for Docker Setup:
+1. Install **Docker Desktop** - [Download here](https://www.docker.com/products/docker-desktop)
+2. That's it! No Java, PostgreSQL, or Node.js needed!
+
+#### Complete Docker Setup (All-in-One)
+
+**Step 1: Clone/Copy the entire project to the other computer**
+```bash
+# Copy the TodoProj folder to another computer
+# Or clone from Git
+git clone <your-repo-url>
+cd TodoProj
+```
+
+**Step 2: Start everything with one command**
+```bash
+# Run from project root directory
+docker-compose up --build
+```
+
+That's it! Wait for the output to show:
+```
+backend  ✓ Running on http://localhost:8080
+frontend ✓ Running on http://localhost
+postgres ✓ Database ready
+```
+
+**Step 3: Access the application**
+- **Frontend**: Open browser → `http://localhost`
+- **Backend API**: `http://localhost:8080`
+- **API Docs**: `http://localhost:8080/swagger-ui.html`
+
+**Step 4: Stop everything**
+```bash
+# Press Ctrl+C in terminal, or run:
+docker-compose down
+```
+
+---
+
+### What Docker Compose Does
+The `docker-compose.yml` file automatically:
+- ✅ Downloads PostgreSQL database (runs in container)
+- ✅ Builds your Spring Boot backend (from DockerFile)
+- ✅ Starts Nginx web server for frontend
+- ✅ Connects all 3 services together
+- ✅ Creates persistent database storage
+
+**No manual setup needed!**
+
+---
+
+### Troubleshooting Docker
+
+**"Cannot connect to Docker daemon"**
+- Ensure Docker Desktop is running
+
+**"Port 8080 already in use"**
+```bash
+# Change ports in docker-compose.yml
+# Backend port: change 8080:8080 to 9000:8080
+```
+
+**"Database not connecting"**
+- Wait 10 seconds for PostgreSQL to start
+- Check logs: `docker-compose logs postgres`
+
+**View logs of running containers**
+```bash
+docker-compose logs -f backend  # Backend logs
+docker-compose logs -f postgres # Database logs
+```
+
+---
+
+### Alternative: Manual Docker Build (If You Prefer)
 
 ```bash
-# 1. Build the JAR file first
+# 1. Build Docker image
 cd TodoBackend
-mvn clean package
-
-# 2. Build Docker image
 docker build -t todo-app:latest -f DockerFile .
 
-# 3. Run the container
-docker run -d \
-  --name todo-app \
+# 2. Run PostgreSQL container
+docker run -d --name todo-db \
+  -e POSTGRES_DB=todo_db \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres_password \
+  -p 5432:5432 \
+  postgres:15-alpine
+
+# 3. Run application
+docker run -d --name todo-app \
   -p 8080:8080 \
-  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/todo_db \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://todo-db:5432/todo_db \
   -e SPRING_DATASOURCE_USERNAME=postgres \
-  -e SPRING_DATASOURCE_PASSWORD=your_password \
+  -e SPRING_DATASOURCE_PASSWORD=postgres_password \
+  --link todo-db:postgres \
   todo-app:latest
 ```
 
-### Docker Compose (Recommended)
+---
 
-Create `docker-compose.yml` at project root:
+## 🐳 Current Dockerfile Details
 
-```yaml
-version: '3.8'
+### Location & Status
+- **Path**: `TodoBackend/DockerFile` ✅ Correct
+- **Java Version**: 21 ✅ Updated
+- **Type**: Multi-stage build (efficient)
 
-services:
-  postgres:
-    image: postgres:15-alpine
-    container_name: todo-postgres
-    environment:
-      POSTGRES_DB: todo_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres_password
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+### Dockerfile Explanation
+```dockerfile
+# Stage 1: Build stage (Maven compiles the code)
+FROM maven:3.9-eclipse-temurin-21 AS builder
+WORKDIR /build
+COPY pom.xml .          # Copy project config
+COPY src ./src          # Copy source code
+RUN mvn clean package   # Build JAR file
 
-  backend:
-    build:
-      context: ./TodoBackend
-      dockerfile: DockerFile
-    container_name: todo-backend
-    ports:
-      - "8080:8080"
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/todo_db
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres_password
-    depends_on:
-      - postgres
-    restart: unless-stopped
-
-  frontend:
-    image: nginx:alpine
-    container_name: todo-frontend
-    ports:
-      - "80:80"
-    volumes:
-      - ./TodoFrontend:/usr/share/nginx/html:ro
-    depends_on:
-      - backend
-
-volumes:
-  postgres_data:
+# Stage 2: Runtime stage (Only Java runtime needed)
+FROM eclipse-temurin:21-jre-alpine  # Lightweight Java 21
+WORKDIR /app
+COPY --from=builder /build/target/*.jar app.jar
+EXPOSE 8080             # Port the app uses
+ENTRYPOINT ["java", "-jar", "app.jar"]  # Start the app
 ```
 
-**Run with Docker Compose:**
-```bash
-docker-compose up --build
-```
+**Benefits:**
+- ✅ Automatic build (no pre-compiling needed)
+- ✅ Final image is small (only Java runtime)
+- ✅ Works everywhere (Windows, Mac, Linux)
+
+### Old vs New Dockerfile
+
+| Feature | Old | New |
+|---------|-----|-----|
+| Java Version | 17 | 21 |
+| Requires pre-build | Yes | No |
+| Build stage | Single | Multi-stage |
+| Image size | Large | Smaller |
+| Portable | Limited | Full |
+
+---
 
 ## 🔧 Configuration
 
@@ -277,7 +351,7 @@ mvn test
 - IDE: VS Code with Extension Pack for Java
 - Build Tool: Maven
 - Framework: Spring Boot 3.2.5
-- Java: 17
+- Java: 21
 
 ### Frontend Development
 - No build tools required
