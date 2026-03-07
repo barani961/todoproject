@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-TodoProjApplication<TodoProj>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.TodoProj.TodoProj.TodoProjApplication",
+            "projectName": "TodoProj",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

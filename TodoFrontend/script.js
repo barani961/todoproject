@@ -215,7 +215,6 @@ const token = localStorage.getItem("token");
     .then(response=>  {
                  if(!response.ok){
  throw new Error(data.message || " failed to delete Todo"); 
-
                 }
                 return response.text();
             })
@@ -225,7 +224,7 @@ const token = localStorage.getItem("token");
             .catch( error=>{
                 alert(`Error: ${error.message}`);
 
-            })
+            })  
 }
 
 // Page-specific initializations
