@@ -1,15 +1,21 @@
 Dockerized Todo Application
 
 A full-stack Todo Management Application built using Spring Boot, PostgreSQL, and a static HTML/CSS/JavaScript frontend.
-The entire system is containerized using Docker and Docker Compose, allowing the application to run with a single command.
 
-This project demonstrates how to deploy a multi-service application using containers while keeping the services isolated and easily reproducible.
+The application is fully containerized using Docker and Docker Compose.
+All services run in separate containers and can be started with a single command.
+
+The backend image is published on Docker Hub:
+
+baranib812/todo-backend
+
+This allows anyone to run the application without building the backend JAR locally.
 
 Project Architecture
 
-The application consists of three main services:
+The application runs as three independent containers connected through Docker Compose.
 
-The application runs as three independent containers connected through Docker Compose. The browser communicates with the frontend container, which then interacts with the backend API. The backend stores data in PostgreSQL.
+The browser communicates with the frontend container, which interacts with the Spring Boot backend API, which stores data in PostgreSQL.
 
                 +---------------------+
                 |      Browser        |
@@ -40,24 +46,32 @@ The application runs as three independent containers connected through Docker Co
 Each component runs in its own container and communicates through the Docker network.
 
 Technologies Used
-
-Backend:
+Backend
 
 Java 17
+
 Spring Boot
+
 Spring Data JPA
+
 PostgreSQL
+
 Maven
 
-Frontend:
+Frontend
 
 HTML
+
 CSS
+
 JavaScript
 
 DevOps / Infrastructure
+
 Docker
+
 Docker Compose
+
 Nginx
 
 Project Structure
@@ -67,75 +81,59 @@ TODO
 ├── LICENSE
 │
 ├── TodoBackend
-│ ├── Dockerfile
-│ ├── pom.xml
-│ ├── mvnw
-│ ├── mvnw.cmd
-│ │
-│ ├── src
-│ │ ├── main
-│ │ └── test
-│ │
-│ ├── target
-│ │
-│ └── .mvn
+│   ├── Dockerfile
+│   ├── pom.xml
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   │
+│   ├── src
+│   │   ├── main
+│   │   └── test
+│   │
+│   ├── target
+│   │
+│   └── .mvn
 │
 └── TodoFrontend
-├── Dockerfile
-├── index.html
-├── register.html
-├── todos.html
-├── script.js
-└── style.css
-
+    ├── Dockerfile
+    ├── index.html
+    ├── register.html
+    ├── todos.html
+    ├── script.js
+    └── style.css
 Prerequisites
 
 Make sure the following are installed on your system:
 
 Docker
-Docker Compose
-Java 17+
 
-Maven (optional if using Maven Wrapper)
+Docker Compose
+
+Java and Maven are not required anymore because the backend image is already built and hosted on Docker Hub.
 
 How to Run the Application
 1 Clone the repository
 git clone https://github.com/barani961/todoproject.git
 cd todoproject
-2 Build the Spring Boot application
+2 Start the application
 
-Navigate to the backend folder and create the JAR file.
+Run Docker Compose:
 
-Windows:
+docker compose up
 
-cd TodoBackend
-mvnw.cmd clean package -DskipTests
-cd ..
+Docker will automatically:
 
-Linux / Mac:
+Pull the backend image baranib812/todo-backend
 
-cd TodoBackend
-./mvnw clean package -DskipTests
-cd ..
+Start PostgreSQL
 
-This will generate the compiled JAR file inside:
+Start the frontend container
 
-TodoBackend/target/
-3 Start the containers
+Connect all containers through the Docker network
 
-Run Docker Compose from the project root:
+No manual build or JAR creation is required.
 
-docker compose up --build
-
-Docker will start three containers:
-
-PostgreSQL database
-
-Spring Boot backend
-
-Frontend served via Nginx
-
-4 Access the application
+Access the Application
 
 Open your browser and visit:
 
@@ -159,14 +157,10 @@ Token is stored in localStorage
 Authenticated requests include the token for accessing protected endpoints
 
 API Endpoints
-
 Authentication
-
 POST /auth/register
 POST /auth/login
-
 Todos
-
 GET /todos
 POST /todos
 PUT /todos/{id}
@@ -176,7 +170,12 @@ Stopping the Application
 To stop running containers:
 
 docker compose down
+Backend Image
 
-To remove containers and volumes:
+The backend container is built from the Docker image published on Docker Hub:
 
-docker compose down -v
+baranib812/todo-backend
+
+You can view or pull the image manually using:
+
+docker pull baranib812/todo-backend:latest
