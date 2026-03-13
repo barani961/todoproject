@@ -16,8 +16,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   backend:
-    build: ./TodoBackend
-    container_name: todo-backend
+    image: baranib812/todo-backend:latest
     depends_on:
       - postgres
     ports:
