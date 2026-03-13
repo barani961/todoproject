@@ -54,7 +54,7 @@ function register() {
     .then(response=>  {
                  if(response.ok){
                     alert("Registration successful! Please log in.");
-                    window.location.href = "login.html";
+                    window.location.href = "index.html";
                  }  
 
                  else
@@ -108,7 +108,7 @@ function loadTodos() {
     const token = localStorage.getItem("token"); // read fresh
     if (!token) {
         alert("Please log in first.");
-        window.location.href = "login.html";
+        window.location.href = "index.html";
         return;
     }
 
