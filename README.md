@@ -1,17 +1,13 @@
-Dockerized Todo Application
+🐳 DOCKERIZED TODO APPLICATION
 
 A full-stack Todo Management Application built using Spring Boot, PostgreSQL, and a static HTML/CSS/JavaScript frontend.
 
-The application is fully containerized using Docker and Docker Compose.
-All services run in separate containers and can be started with a single command.
+The entire system is containerized using Docker and Docker Compose, allowing the application to run with a single command.
 
-The backend image is published on Docker Hub:
+The backend image is published on Docker Hub:     baranib812/todo-backend
+This allows anyone to run the application without building the backend JAR locally
 
-baranib812/todo-backend
-
-This allows anyone to run the application without building the backend JAR locally.
-
-Project Architecture
+🏗 PROJECT ARCHITECTURE
 
 The application runs as three independent containers connected through Docker Compose.
 
@@ -42,39 +38,27 @@ The browser communicates with the frontend container, which interacts with the S
                 |   Container         |
                 |   Port 5432         |
                 +---------------------+
-
 Each component runs in its own container and communicates through the Docker network.
 
-Technologies Used
-Backend
-
+🚀 TECHNOLOGIES USED
+⚙ Backend
 Java 17
-
 Spring Boot
-
 Spring Data JPA
-
 PostgreSQL
-
 Maven
 
-Frontend
-
+🎨 Frontend
 HTML
-
 CSS
-
 JavaScript
 
-DevOps / Infrastructure
-
+🐳 DevOps / Infrastructure
 Docker
-
 Docker Compose
-
 Nginx
 
-Project Structure
+📂 PROJECT STRUCTURE
 TODO
 │
 ├── docker-compose.yml
@@ -101,50 +85,42 @@ TODO
     ├── todos.html
     ├── script.js
     └── style.css
-Prerequisites
+
+    
+📋 PREREQUISITES
 
 Make sure the following are installed on your system:
 
-Docker
+🐳 Docker
 
-Docker Compose
+🐳 Docker Compose
 
-Java and Maven are not required anymore because the backend image is already built and hosted on Docker Hub.
+⚠ Java and Maven are NOT required anymore because the backend image is already built and hosted on Docker Hub.
 
-How to Run the Application
-1 Clone the repository
+▶ HOW TO RUN THE APPLICATION
+1️⃣ Clone the Repository
 git clone https://github.com/barani961/todoproject.git
 cd todoproject
-2 Start the application
 
-Run Docker Compose:
+2️⃣ Start the Application
 
-docker compose up
+Run Docker Compose: docker compose up
 
 Docker will automatically:
 
 Pull the backend image baranib812/todo-backend
-
 Start PostgreSQL
-
 Start the frontend container
-
 Connect all containers through the Docker network
+✅ No manual build or JAR creation is required.
 
-No manual build or JAR creation is required.
+🌐 ACCESS THE APPLICATION
 
-Access the Application
+Open your browser and visit Frontend:   http://localhost:3000
+Backend API : http://localhost:8080
 
-Open your browser and visit:
 
-Frontend:
-
-http://localhost:3000
-
-Backend API:
-
-http://localhost:8080
-Authentication Flow
+🔐 AUTHENTICATION FLOW
 
 User registers using register.html
 
@@ -156,7 +132,7 @@ Token is stored in localStorage
 
 Authenticated requests include the token for accessing protected endpoints
 
-API Endpoints
+📡 API ENDPOINTS
 Authentication
 POST /auth/register
 POST /auth/login
@@ -165,17 +141,23 @@ GET /todos
 POST /todos
 PUT /todos/{id}
 DELETE /todos/{id}
-Stopping the Application
+🛑 STOPPING THE APPLICATION
 
 To stop running containers:
 
 docker compose down
-Backend Image
+📦 BACKEND IMAGE
 
 The backend container is built from the Docker image published on Docker Hub:
 
 baranib812/todo-backend
 
-You can view or pull the image manually using:
+You can pull it manually using:
 
 docker pull baranib812/todo-backend:latest
+
+✅ Your application can now be started with one command:
+
+docker compose up
+
+                                        
